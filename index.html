@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자산·은퇴 통합관리 허브</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #f4f7fa;
+            color: #1e293b;
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row h-screen overflow-hidden">
+
+    <!-- 모바일 전용 상단 바 -->
+    <div class="md:hidden bg-white text-slate-900 px-4 py-2.5 flex items-center justify-between border-b border-slate-200/80 shrink-0 z-30">
+        <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+            </div>
+            <span class="text-sm font-bold tracking-tight">통합 자산·은퇴 관리</span>
+        </div>
+        <button type="button" id="mobileMenuBtn" class="px-3 py-1 text-xs font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">
+            메뉴
+        </button>
+    </div>
+
+    <!-- 모바일 오버레이 -->
+    <div id="sidebarOverlay" class="hidden fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] z-30 md:hidden"></div>
+
+    <!-- 좌측 사이드바 네비게이션 -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 w-60 bg-white text-slate-800 border-r border-slate-200/80 flex flex-col shrink-0 z-40 shadow-lg md:shadow-none transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
+        <!-- 상단 타이틀 -->
+        <div class="h-16 px-4 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-2xs shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold tracking-tight text-slate-900 leading-tight">통합 자산·은퇴 관리</h1>
+                    <p class="text-[11px] text-slate-400 mt-0.5">원클릭 메뉴 전환</p>
+                </div>
+            </div>
+            <button type="button" id="closeMobileMenuBtn" class="md:hidden text-slate-400 hover:text-slate-700 text-lg leading-none px-1">&times;</button>
+        </div>
+
+        <!-- 6개 세로 메뉴 목록 -->
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1" aria-label="통합 메뉴">
+            <button type="button" data-menu="retire" class="menu-btn w-full px-3 py-2.5 text-[13.5px] rounded-xl transition-all flex items-center gap-2.5 text-left border border-transparent">
+                <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+                <span>1. 명퇴 대시보드</span>
+            </button>
+            <button type="button" data-menu="pension" class="menu-btn w-full px-3 py-2.5 text-[13.5px] rounded-xl transition-all flex items-center gap-2.5 text-left border border-transparent">
+                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                <span>2. 퇴직연금관리</span>
+            </button>
+            <button type="button" data-menu="irp" class="menu-btn w-full px-3 py-2.5 text-[13.5px] rounded-xl transition-all flex items-center gap-2.5 text-left border border-transparent">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <span>3. IRP계좌관리</span>
+            </button>
+            <button type="button" data-menu="card" class="menu-btn w-full px-3 py-2.5 text-[13.5px] rounded-xl transition-all flex items-center gap-2.5 text-left border border-transparent">
+                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                <span>4. 카드정산</span>
+            </button>
+            <button type="button" data-menu="insurance" class="menu-btn w-full px-3 py-2.5 text-[13.5px] rounded-xl transition-all flex items-center gap-2.5 text-left border border-transparent">
+                <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+                <span>5. 보험관리</span>
+            </button>
+            <button type="button" data-menu="telecom" class="menu-btn w-full px-3 py-2.5 text-[13.5px] rounded-xl transition-all flex items-center gap-2.5 text-left border border-transparent">
+                <span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span>
+                <span>6. 회선·약정관리</span>
+            </button>
+        </nav>
+
+        <!-- 하단 현재 파일명 및 새 탭 열기 -->
+        <div class="p-3 border-t border-slate-200/80 bg-slate-50/70 space-y-2 shrink-0">
+            <div class="text-[11px] font-mono text-slate-500 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80 truncate" id="currentFileLabel">
+                명예퇴직.html
+            </div>
+            <a id="openNewTabLink" href="./명예퇴직.html" target="_blank" rel="noopener"
+               class="w-full px-3 py-2 text-xs font-medium rounded-lg bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-300 transition shadow-2xs flex items-center justify-center gap-1.5"
+               title="현재 화면을 새 브라우저 탭으로 엽니다">
+                <span>새 탭으로 열기</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <!-- 우측 메인 컨텐츠: 선택된 HTML 파일 실행 영역 -->
+    <main class="flex-1 relative w-full h-full bg-[#f4f7fa] overflow-hidden">
+        <iframe id="appFrame" src="./명예퇴직.html" title="선택된 관리 프로그램" class="w-full h-full border-0 bg-[#f4f7fa]"></iframe>
+
+        <!-- 같은 폴더 안내 배너 -->
+        <div id="folderGuideBanner" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 md:left-auto md:right-4 md:translate-x-0 z-30 max-w-xl w-[94%] bg-white/95 text-slate-700 px-4 py-3 rounded-2xl shadow-lg border border-slate-200 backdrop-blur-xs">
+            <div class="flex items-start justify-between gap-3">
+                <div class="text-xs leading-relaxed">
+                    <p class="font-bold text-slate-900">파일 실행 안내</p>
+                    <p class="text-slate-500 mt-0.5">
+                        이 <code class="text-slate-800 font-mono">통합관리.html</code> 파일을 <code class="text-slate-800 font-mono">명예퇴직.html</code>, <code class="text-slate-800 font-mono">퇴직연금관리.html</code>, <code class="text-slate-800 font-mono">IRP계좌관리.html</code>, <code class="text-slate-800 font-mono">카드정산.html</code>, <code class="text-slate-800 font-mono">보험관리.html</code>, <code class="text-slate-800 font-mono">회선·약정관리.html</code>과 <strong>같은 폴더(예: 다운로드 폴더)</strong>에 저장해 두시면 버튼 클릭 시 즉시 실행됩니다.
+                    </p>
+                </div>
+                <button type="button" id="closeGuideBtn" class="text-slate-400 hover:text-slate-700 text-xs px-1.5 py-0.5 rounded shrink-0">닫기</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const MENU_CONFIG = {
+            retire: {
+                key: 'retire',
+                title: '1. 명퇴 대시보드',
+                file: '명예퇴직.html'
+            },
+            pension: {
+                key: 'pension',
+                title: '2. 퇴직연금관리',
+                file: '퇴직연금관리.html'
+            },
+            irp: {
+                key: 'irp',
+                title: '3. IRP계좌관리',
+                file: 'IRP계좌관리.html'
+            },
+            card: {
+                key: 'card',
+                title: '4. 카드정산',
+                file: '카드정산.html'
+            },
+            insurance: {
+                key: 'insurance',
+                title: '5. 보험관리',
+                file: '보험관리.html'
+            },
+            telecom: {
+                key: 'telecom',
+                title: '6. 회선·약정관리',
+                file: '회선·약정관리.html'
+            }
+        };
+
+        const ACTIVE_MENU_KEY = 'unified_hub_active_menu_v2';
+        const GUIDE_DISMISSED_KEY = 'unified_hub_guide_dismissed_v2';
+
+        const appFrame = document.getElementById('appFrame');
+        const currentFileLabel = document.getElementById('currentFileLabel');
+        const openNewTabLink = document.getElementById('openNewTabLink');
+        const folderGuideBanner = document.getElementById('folderGuideBanner');
+        const closeGuideBtn = document.getElementById('closeGuideBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const closeMobileMenuBtn = document.getElementById('closeMobileMenuBtn');
+
+        function openMobileSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            sidebarOverlay.classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        }
+
+        function selectMenu(menuKey, saveState = true) {
+            const config = MENU_CONFIG[menuKey] || MENU_CONFIG.retire;
+            const targetPath = `./${config.file}`;
+
+            document.querySelectorAll('.menu-btn').forEach(btn => {
+                const isActive = btn.dataset.menu === config.key;
+                if (isActive) {
+                    btn.classList.add('bg-blue-50', 'text-blue-700', 'font-bold', 'border-blue-200/70');
+                    btn.classList.remove('text-slate-600', 'font-medium', 'border-transparent', 'hover:bg-slate-100/80', 'hover:text-slate-900');
+                } else {
+                    btn.classList.remove('bg-blue-50', 'text-blue-700', 'font-bold', 'border-blue-200/70');
+                    btn.classList.add('text-slate-600', 'font-medium', 'border-transparent', 'hover:bg-slate-100/80', 'hover:text-slate-900');
+                }
+            });
+
+            currentFileLabel.textContent = config.file;
+            openNewTabLink.href = targetPath;
+            document.title = `${config.title} - 통합관리`;
+            appFrame.src = targetPath;
+
+            if (saveState) {
+                try {
+                    localStorage.setItem(ACTIVE_MENU_KEY, config.key);
+                } catch (e) {}
+            }
+
+            closeMobileSidebar();
+        }
+
+        document.querySelectorAll('.menu-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectMenu(btn.dataset.menu, true);
+            });
+        });
+
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        closeMobileMenuBtn.addEventListener('click', closeMobileSidebar);
+        sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+        closeGuideBtn.addEventListener('click', () => {
+            folderGuideBanner.classList.add('hidden');
+            try {
+                localStorage.setItem(GUIDE_DISMISSED_KEY, '1');
+            } catch (e) {}
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            let initialMenu = 'retire';
+            try {
+                const savedMenu = localStorage.getItem(ACTIVE_MENU_KEY);
+                if (savedMenu && MENU_CONFIG[savedMenu]) {
+                    initialMenu = savedMenu;
+                }
+                if (!localStorage.getItem(GUIDE_DISMISSED_KEY)) {
+                    folderGuideBanner.classList.remove('hidden');
+                }
+            } catch (e) {}
+
+            selectMenu(initialMenu, false);
+        });
+    </script>
+</body>
+</html>
